@@ -1,0 +1,37 @@
+[build-system]
+requires = ["uv_build==0.13.12"]
+build-backend = "uv_build"
+
+[project]
+name = "dategate"
+version = "0.1.0"
+description = "Validação rastreável de arquivos de clientes e pedidos."
+requires-python = ">=3.12,<3.13"
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "Alexandre Gaia" }]
+
+[project.scripts]
+dategate = "dategate.cli:main"
+
+[project.optional-dependencies]
+api = ["fastapi==0.165.1", "uvicorn==0.55.0"]
+
+[dependency-groups]
+dev = ["httpx2==2.17.1", "mypy==2.4.1", "pytest==9.2.0", "ruff==0.17.6"]
+
+[tool.mypy]
+python_version = "3.12"
+strict = true
+files = ["src/dategate", "tests/python"]
+
+[tool.pytest]
+testpaths = ["tests/python"]
+addopts = ["--strict-config", "--strict-markers"]
+
+[tool.ruff]
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E4", "E7", "E9", "F", "I"]

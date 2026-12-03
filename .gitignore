@@ -1,0 +1,30 @@
+# Local environments and runtime downloads
+/.local/
+/.venv/
+
+# Python and JavaScript caches, dependencies and builds
+__pycache__/
+*.py[cod]
+*.egg-info/
+/.mypy_cache/
+/.pytest_cache/
+/.ruff_cache/
+/.coverage
+/htmlcov/
+/build/
+/dist/
+node_modules/
+/web/dist/
+/web/coverage/
+/web/playwright-report/
+/web/test-results/
+*.tsbuildinfo
+
+# Secrets and generated validation outputs
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+/artifacts/
+/web/public/reports/

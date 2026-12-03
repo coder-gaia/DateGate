@@ -1,0 +1,67 @@
+# DateGate
+
+[Português do Brasil](README.md)
+
+DateGate is a project for validating customer and order CSV files. It is designed to help people who receive those files trace issues to their source and review accepted records before using the data.
+
+The scaffold (M0) includes CLI help, a local API health endpoint, and the initial browser screen. CSV validation and report generation are planned for upcoming milestones. The planned static demo will use synthetic batches processed by the Python engine.
+
+![DateGate initial screen showing that no batches are available](docs/assets/dategate-m0.png)
+
+## Installation
+
+Use `uv` 0.13.12, Python 3.12, and Node.js 24 LTS with npm. The runtime versions are recorded in [.python-version](.python-version) and [.node-version](.node-version). `uv` downloads the configured Python version when needed.
+
+Run both installation commands from the monorepo root to use the lockfiles.
+
+```sh
+uv sync --locked --extra api --group dev
+npm --prefix web ci
+```
+
+In PowerShell, use `npm.cmd` if the execution policy prevents `npm` from running.
+
+## Local development
+
+Use this command to display CLI help.
+
+```sh
+uv run --locked dategate --help
+```
+
+Start the API and open `http://127.0.0.1:8000/health`. The expected response is `{"status":"ok"}`. Interactive documentation is available at `http://127.0.0.1:8000/docs`.
+
+```sh
+uv run --locked --extra api uvicorn dategate.api:app --host 127.0.0.1 --port 8000
+```
+
+In a separate terminal, start the interface and open the `Local` address printed by Vite, typically `http://localhost:5173/`. The initial page indicates that no reports are available.
+
+```sh
+npm --prefix web run dev
+```
+
+## Checks
+
+```sh
+uv run --locked --extra api ruff format --check .
+uv run --locked --extra api ruff check .
+uv run --locked --extra api mypy
+uv run --locked --extra api pytest
+npm --prefix web run format:check
+npm --prefix web run lint
+npm --prefix web run typecheck
+npm --prefix web run test -- --run
+npm --prefix web run build
+```
+
+The tests for this milestone cover CLI help, API health, and the empty reports screen. The static build is written to `web/dist/`.
+
+## Layout
+
+- `src/dategate/` contains the Python package and the CLI and API entry points.
+- `tests/python/` contains the Python package tests.
+- `web/` contains the React application and its checks.
+- [plan.md](plan.md) describes the architecture decisions, planned limits, and upcoming milestones.
+
+DateGate is a project by Alexandre Gaia under the [MIT license](LICENSE).
