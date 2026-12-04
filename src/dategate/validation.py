@@ -11,7 +11,7 @@ from pathlib import Path
 from typing import Literal
 
 from dategate.config import BatchConfig
-from dategate.ingestion import IngestedFile, IngestedRecord, ingest_batch
+from dategate.ingestion import CsvSource, IngestedFile, IngestedRecord, ingest_batch
 from dategate.key_checks import CustomerKey, OrderKey, find_key_issues
 from dategate.normalization import CustomerValues, OrderValues
 from dategate.report import (
@@ -73,7 +73,7 @@ class _Origin:
 
 
 def validate_batch(
-    customers_path: Path, orders_path: Path, config: BatchConfig
+    customers_path: Path | CsvSource, orders_path: Path | CsvSource, config: BatchConfig
 ) -> Report:
     """Valida os arquivos com a configuração fornecida e mantém os dados de origem."""
     batch = ingest_batch(customers_path, orders_path, config)

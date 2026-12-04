@@ -4,7 +4,7 @@
 
 O DateGate é um projeto de validação de CSVs de clientes e pedidos. Ele foi planejado para ajudar quem recebe esses arquivos a localizar problemas na origem e conferir os registros aceitos antes de usar os dados.
 
-O motor Python lê, normaliza e valida os dois CSVs. A CLI gera relatórios e exporta registros aceitos, rejeitados e seus problemas. A interface explora e compara os relatórios dos lotes sintéticos. A API local oferece um endpoint de saúde.
+O motor Python lê, normaliza e valida os dois CSVs. A CLI gera relatórios e exporta registros aceitos, rejeitados e seus problemas. A API FastAPI recebe lotes locais em `POST /validate` e retorna o mesmo relatório. A interface explora e compara os relatórios dos lotes sintéticos.
 
 ![Resumo do lote sintético no DateGate, com contagens por arquivo e downloads](docs/assets/dategate-m4.png)
 
@@ -42,6 +42,18 @@ uv run --locked dategate demo --output web/public/reports
 cd web
 npm run dev
 ```
+
+## Validar um lote pela API local
+
+Com o Uvicorn rodando no primeiro terminal, abra `http://127.0.0.1:8000/docs`. Em `POST /validate`, selecione os dois CSVs nos campos `customers` e `orders` e cole o JSON da configuração no campo `rules`. O comando abaixo envia o mesmo lote pelo CMD a partir da raiz do DateGate.
+
+```bat
+curl.exe --fail-with-body -F "customers=@examples/valid/customers.csv" -F "orders=@examples/valid/orders.csv" -F "rules=<rules/customers-orders.v1.json" http://127.0.0.1:8000/validate
+```
+
+O lote válido retorna HTTP `200` e 2 clientes e 2 pedidos aceitos. Use `examples/inconsistent/` nos dois caminhos para obter um relatório `200` com 4 clientes e 7 pedidos rejeitados. Para comparar o JSON com a CLI, use os mesmos conteúdos, nomes de arquivos e configuração.
+
+A API retorna `400` para multipart malformado, `413` para excesso de bytes e `422` para configuração ou estrutura de CSV inválida. Os limites por arquivo são 5 MiB, 10.000 registros e 30 colunas. O campo `rules` aceita até 64 KiB de JSON UTF-8, e o corpo completo aceita até 10 MiB + 128 KiB. A configuração pode reduzir os limites por arquivo.
 
 ## Validar um lote pela CLI
 
@@ -154,7 +166,7 @@ npm --prefix web exec -- playwright install --only-shell chromium
 npm --prefix web run test:e2e
 ```
 
-Os testes cobrem configuração, ingestão, validação, contrato de relatório, códigos da CLI, exportações, geração dos exemplos, saúde da API e a exploração dos relatórios em desktop e celular.
+Os testes cobrem configuração, ingestão, validação, contrato de relatório, CLI, exportações, equivalência da API e da CLI, limites de upload e exploração dos relatórios em desktop e celular.
 
 ## Organização
 

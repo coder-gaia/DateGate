@@ -1,9 +1,11 @@
-"""Leitura e normalização de um par de CSVs locais."""
+"""Leitura e normalização de um par de CSVs."""
 
 from collections.abc import Callable, Mapping
+from contextlib import nullcontext
 from dataclasses import dataclass
 from pathlib import Path
 from types import MappingProxyType
+from typing import BinaryIO
 
 from dategate.config import BatchConfig, CsvInput, Limits
 from dategate.csv_reader import CsvInputError, read_csv
@@ -16,6 +18,14 @@ from dategate.normalization import (
     normalize_customer,
     normalize_order,
 )
+
+
+@dataclass(frozen=True, slots=True)
+class CsvSource:
+    """Fluxo posicionado no início, com nome lógico e fechamento a cargo do chamador."""
+
+    filename: str
+    stream: BinaryIO
 
 
 @dataclass(frozen=True, slots=True)
@@ -47,7 +57,7 @@ class IngestedBatch:
 
 
 def ingest_batch(
-    customers_path: Path, orders_path: Path, config: BatchConfig
+    customers_path: Path | CsvSource, orders_path: Path | CsvSource, config: BatchConfig
 ) -> IngestedBatch:
     """Lê os dois arquivos e preserva a origem dos valores e das conversões."""
     return IngestedBatch(
@@ -71,15 +81,20 @@ def ingest_batch(
 
 
 def _ingest_file[T](
-    path: Path,
+    input_file: Path | CsvSource,
     config: CsvInput,
     limits: Limits,
     columns: Mapping[str, str | None],
     normalize: Callable[[Mapping[str, str | None]], NormalizedRecord[T]],
 ) -> IngestedFile[T]:
-    filename = path.name
+    filename = input_file.name if isinstance(input_file, Path) else input_file.filename
     try:
-        with path.open("rb") as source:
+        opened = (
+            input_file.open("rb")
+            if isinstance(input_file, Path)
+            else nullcontext(input_file.stream)
+        )
+        with opened as source:
             raw = read_csv(
                 source,
                 filename=filename,

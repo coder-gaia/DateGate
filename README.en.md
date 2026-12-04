@@ -4,7 +4,7 @@
 
 DateGate is a project for validating customer and order CSV files. It is designed to help people who receive those files trace issues to their source and review accepted records before using the data.
 
-The Python engine reads, normalizes and validates both CSV files. The CLI generates reports and exports accepted records, rejected records and their issues. The browser explores and compares reports from the synthetic batches. The local API provides a health endpoint.
+The Python engine reads, normalizes and validates both CSV files. The CLI generates reports and exports accepted records, rejected records and their issues. The FastAPI server accepts local batches at `POST /validate` and returns the same report. The browser explores and compares reports from the synthetic batches.
 
 ![DateGate synthetic batch overview with per-file counts and downloads](docs/assets/dategate-m4.png)
 
@@ -42,6 +42,18 @@ uv run --locked dategate demo --output web/public/reports
 cd web
 npm run dev
 ```
+
+## Validate a batch through the local API
+
+With Uvicorn running in the first terminal, open `http://127.0.0.1:8000/docs`. In `POST /validate`, choose both CSVs in `customers` and `orders`, and paste the configuration JSON into `rules`. The following command sends the same batch from the DateGate root in Windows Command Prompt.
+
+```bat
+curl.exe --fail-with-body -F "customers=@examples/valid/customers.csv" -F "orders=@examples/valid/orders.csv" -F "rules=<rules/customers-orders.v1.json" http://127.0.0.1:8000/validate
+```
+
+The valid batch returns HTTP `200` with 2 accepted customers and 2 accepted orders. Use `examples/inconsistent/` in both paths to get a `200` report with 4 rejected customers and 7 rejected orders. To compare the JSON with the CLI, use the same contents, filenames, and configuration.
+
+The API returns `400` for malformed multipart requests, `413` for byte limits, and `422` for invalid configuration or CSV structure. Per-file limits are 5 MiB, 10,000 records, and 30 columns. The `rules` field accepts up to 64 KiB of UTF-8 JSON, and the whole request body can be up to 10 MiB + 128 KiB. Configuration can lower the per-file limits.
 
 ## Validate a batch from the command line
 
@@ -154,7 +166,7 @@ npm --prefix web exec -- playwright install --only-shell chromium
 npm --prefix web run test:e2e
 ```
 
-The tests cover configuration, ingestion, validation, the report contract, CLI exit codes, exports, demo generation, API health, and report exploration on desktop and mobile.
+The tests cover configuration, ingestion, validation, the report contract, the CLI, exports, API and CLI equivalence, upload limits, and report exploration on desktop and mobile.
 
 ## Layout
 
