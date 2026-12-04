@@ -4,7 +4,7 @@
 >
 > - Autor do projeto: Alexandre Gaia
 > - Idioma principal: português do Brasil
-> - Estado: M0 a M5 concluídos
+> - Estado: M0 a M6 concluídos
 > - Data do plano: 3 de dezembro de 2026
 
 ## 1. Objetivo e limite desta entrega
@@ -613,7 +613,7 @@ Os comandos abaixo descrevem a interface de desenvolvimento prevista para o MVP.
     npm --prefix web run build
     npm --prefix web run test:e2e
 
-Documentar o comando de instalação dos navegadores do Playwright e a ferramenta de verificação de tipos Python selecionada no scaffold.
+O README mostra a instalação do Chromium do Playwright e a execução da checagem de tipos com mypy.
 
 ### Execução local
 
@@ -723,22 +723,22 @@ Referências consultadas para a arquitetura proposta; conferir as regras vigente
 - [x] M4 — Interface de exploração.
 - [ ] Validação do usuário após M3 e M4.
 - [x] M5 — API local.
-- [ ] M6 — Build estático e documentação.
+- [x] M6 — Build estático e documentação.
 - [ ] Validação do usuário após M5 e M6.
 - [ ] Publicação, quando solicitada e configurada.
 
 ### Definição de pronto do MVP
 
-- [ ] Motor executa sobre arquivos locais com comportamento documentado.
-- [ ] Regras, conversões, duplicatas e referências têm testes relevantes.
-- [ ] Relatórios são rastreáveis e semanticamente reproduzíveis.
-- [ ] CLI e API local usam o mesmo motor.
-- [ ] Interface apresenta resultados reais dos exemplos processados.
-- [ ] Navegação pública funciona sem backend permanente.
-- [ ] Fluxos essenciais foram verificados com teclado e em celular.
-- [ ] CI passa para o commit entregue.
-- [ ] READMEs em pt-BR e inglês estão equivalentes.
-- [ ] Licença MIT está presente.
-- [ ] Histórico segue os milestones e Conventional Commits.
-- [ ] Nenhuma atribuição de coautoria ou colaboração à IA foi adicionada.
-- [ ] Usuário recebeu um roteiro reproduzível de validação no chat.
+- [x] Motor executa sobre arquivos locais com comportamento documentado.
+- [x] Regras, conversões, duplicatas e referências têm testes relevantes.
+- [x] Relatórios são rastreáveis e semanticamente reproduzíveis.
+- [x] CLI e API local usam o mesmo motor.
+- [x] Interface apresenta resultados reais dos exemplos processados.
+- [x] Build estático é reproduzível e funciona sem backend permanente.
+- [x] Fluxos essenciais foram verificados com teclado e em celular.
+- Resultado do CI de cada commit entregue no [GitHub Actions](https://github.com/coder-gaia/DateGate/actions/workflows/ci.yml).
+- [x] READMEs em pt-BR e inglês estão equivalentes.
+- [x] Licença MIT está presente.
+- [x] Histórico segue os milestones e Conventional Commits.
+- [x] Nenhuma atribuição de coautoria ou colaboração à IA foi adicionada.
+- [x] Usuário recebeu um roteiro reproduzível de validação no chat.

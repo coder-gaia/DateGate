@@ -2,7 +2,7 @@
 
 [Português do Brasil](README.md)
 
-DateGate is a project for validating customer and order CSV files. It is designed to help people who receive those files trace issues to their source and review accepted records before using the data.
+DateGate validates customer and order CSV files. It helps operations and integration teams trace issues to their source and review accepted records before importing a batch.
 
 The Python engine reads, normalizes and validates both CSV files. The CLI generates reports and exports accepted records, rejected records and their issues. The FastAPI server accepts local batches at `POST /validate` and returns the same report. The browser explores and compares reports from the synthetic batches.
 
@@ -88,6 +88,17 @@ uv run --locked dategate demo --output web/public/reports
 2. In **Problemas**, search for `31/02/2026` and open **Ver detalhe**. Check the original value and the order's source line. Press `Esc` to return to the table control.
 3. In **Comparar lotes**, select **Lote válido**. Check the difference in rejected records and the file hashes for both batches.
 4. Change the displayed batch and use **Baixar relatório** to download its JSON. The overview's exports include the CSVs.
+
+### Reproduce the static build
+
+After generating the reports, run these commands from the repository root. The build verifies the manifest, JSON Schema, and downloads before assembling `web/dist/`.
+
+```sh
+npm --prefix web run build
+npm --prefix web run preview
+```
+
+GitHub Actions stores the static folder as the `dategate-static` artifact on successful `main` runs. The artifact uses synthetic data. Process your own files locally through the CLI or API. [CI runs](https://github.com/coder-gaia/DateGate/actions/workflows/ci.yml) · [Publishing guide in Portuguese](docs/publishing.md)
 
 ## Ingest a batch
 
@@ -175,6 +186,7 @@ The tests cover configuration, ingestion, validation, the report contract, the C
 - `rules/` contains the declarative configuration, and `examples/` contains the synthetic CSVs.
 - `shared/` contains the report schema and a sample engine output.
 - `web/` contains the React application and its checks.
+- [docs/architecture.md](docs/architecture.md) details the flow and limits of each component in Portuguese.
 - [plan.md](plan.md) describes the architecture decisions, planned limits, and upcoming milestones.
 
 DateGate is a project by Alexandre Gaia under the [MIT license](LICENSE).

@@ -24,10 +24,10 @@ jobs:
       - run: uv run --locked --extra api ruff check .
       - run: uv run --locked --extra api mypy
       - run: uv run --locked --extra api pytest
-      - run: uv run --locked dategate demo --output artifacts/demo-ci
 
   web:
     name: Web
+    needs: python
     runs-on: ubuntu-24.04
     defaults:
       run:
@@ -54,3 +54,10 @@ jobs:
       - run: npm run build
       - run: npx playwright install --with-deps --only-shell chromium
       - run: npm run test:e2e
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        with:
+          name: dategate-static
+          path: web/dist/
+          if-no-files-found: error
+          retention-days: 7

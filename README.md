@@ -2,7 +2,7 @@
 
 [English](README.en.md)
 
-O DateGate é um projeto de validação de CSVs de clientes e pedidos. Ele foi planejado para ajudar quem recebe esses arquivos a localizar problemas na origem e conferir os registros aceitos antes de usar os dados.
+O DateGate valida CSVs de clientes e pedidos. Ele ajuda equipes de operações e integração a localizar problemas na origem e conferir os registros aceitos antes de importar um lote.
 
 O motor Python lê, normaliza e valida os dois CSVs. A CLI gera relatórios e exporta registros aceitos, rejeitados e seus problemas. A API FastAPI recebe lotes locais em `POST /validate` e retorna o mesmo relatório. A interface explora e compara os relatórios dos lotes sintéticos.
 
@@ -88,6 +88,17 @@ uv run --locked dategate demo --output web/public/reports
 2. Na aba **Problemas**, busque `31/02/2026` e abra **Ver detalhe**. Confira o valor original e a linha do pedido. Feche com `Esc` para voltar ao controle da tabela.
 3. Em **Comparar lotes**, selecione **Lote válido**. Confira a diferença de rejeitados e os hashes dos arquivos de cada lote.
 4. Alterne o lote exibido e use **Baixar relatório** para baixar o JSON do lote atual. Os CSVs ficam nas exportações do resumo.
+
+### Reproduzir o build estático
+
+Depois de gerar os relatórios, execute os comandos abaixo na raiz. O build verifica o manifesto, o JSON Schema e os downloads antes de montar `web/dist/`.
+
+```sh
+npm --prefix web run build
+npm --prefix web run preview
+```
+
+O GitHub Actions guarda a pasta estática como artefato `dategate-static` nas execuções bem-sucedidas de `main`. O artefato usa dados sintéticos. Arquivos próprios são processados com a CLI ou a API no computador. [Execuções do CI](https://github.com/coder-gaia/DateGate/actions/workflows/ci.yml) · [Guia de publicação](docs/publishing.md)
 
 ## Ingestão de um lote
 
@@ -175,6 +186,7 @@ Os testes cobrem configuração, ingestão, validação, contrato de relatório,
 - `rules/` contém a configuração declarativa, e `examples/` contém os CSVs sintéticos.
 - `shared/` contém o esquema do relatório e um exemplo de saída do motor.
 - `web/` contém a aplicação React e suas verificações.
+- [docs/architecture.md](docs/architecture.md) detalha o fluxo e os limites de cada componente.
 - [plan.md](plan.md) descreve as decisões de arquitetura, os limites previstos e os próximos milestones.
 
 O DateGate é um projeto de Alexandre Gaia sob a [licença MIT](LICENSE).

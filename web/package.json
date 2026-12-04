@@ -9,8 +9,10 @@
   "packageManager": "npm@11.21.3",
   "scripts": {
     "dev": "vite",
+    "prebuild": "npm run verify:reports",
     "build": "vite build",
     "preview": "vite preview",
+    "verify:reports": "node scripts/verify-reports.mjs",
     "lint": "eslint .",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
