@@ -4,9 +4,9 @@
 
 O DateGate é um projeto de validação de CSVs de clientes e pedidos. Ele foi planejado para ajudar quem recebe esses arquivos a localizar problemas na origem e conferir os registros aceitos antes de usar os dados.
 
-O motor Python lê, normaliza e valida os dois CSVs. A CLI gera relatórios e exporta registros aceitos, rejeitados e seus problemas. A API local oferece um endpoint de saúde. A interface apresenta a tela inicial, e a exploração dos relatórios está prevista para o M4.
+O motor Python lê, normaliza e valida os dois CSVs. A CLI gera relatórios e exporta registros aceitos, rejeitados e seus problemas. A interface explora e compara os relatórios dos lotes sintéticos. A API local oferece um endpoint de saúde.
 
-![Tela inicial do DateGate com a mensagem “Nenhum lote disponível”](docs/assets/dategate-m0.png)
+![Resumo do lote sintético no DateGate, com contagens por arquivo e downloads](docs/assets/dategate-m4.png)
 
 ## Instalação
 
@@ -35,9 +35,10 @@ uv run --locked --extra api uvicorn dategate.api:app --host 127.0.0.1 --port 800
 
 ### Terminal 2 — React em `web/`
 
-Em outro terminal aberto na raiz do DateGate, entre em `web` e inicie o Vite. Abra o endereço `Local` que ele mostrar, normalmente `http://localhost:5173/`.
+Em outro terminal aberto na raiz do DateGate, gere os relatórios, entre em `web` e inicie o Vite. Abra o endereço `Local` que ele mostrar, normalmente `http://localhost:5173/`. A demonstração funciona com a API parada.
 
 ```sh
+uv run --locked dategate demo --output web/public/reports
 cd web
 npm run dev
 ```
@@ -68,6 +69,13 @@ Na raiz, rode o comando abaixo para gerar o `manifest.json` e os relatórios dos
 ```sh
 uv run --locked dategate demo --output web/public/reports
 ```
+
+### Explorar a demonstração
+
+1. Abra o **Lote com inconsistências**. O resumo mostra 15 registros recebidos e 11 rejeitados. Selecione o indicador de rejeitados para abrir os registros filtrados.
+2. Na aba **Problemas**, busque `31/02/2026` e abra **Ver detalhe**. Confira o valor original e a linha do pedido. Feche com `Esc` para voltar ao controle da tabela.
+3. Em **Comparar lotes**, selecione **Lote válido**. Confira a diferença de rejeitados e os hashes dos arquivos de cada lote.
+4. Alterne o lote exibido e use **Baixar relatório** para baixar o JSON do lote atual. Os CSVs ficam nas exportações do resumo.
 
 ## Ingestão de um lote
 
@@ -135,10 +143,18 @@ npm --prefix web run format:check
 npm --prefix web run lint
 npm --prefix web run typecheck
 npm --prefix web run test -- --run
-npm --prefix web run build
 ```
 
-Os testes cobrem configuração, ingestão, validação, contrato de relatório, códigos da CLI, exportações, geração dos exemplos, saúde da API e a tela inicial. O build estático fica em `web/dist/`.
+Para executar os testes de navegador, gere os relatórios e construa a interface antes de rodar Playwright. O build estático fica em `web/dist/`.
+
+```sh
+uv run --locked dategate demo --output web/public/reports
+npm --prefix web run build
+npm --prefix web exec -- playwright install --only-shell chromium
+npm --prefix web run test:e2e
+```
+
+Os testes cobrem configuração, ingestão, validação, contrato de relatório, códigos da CLI, exportações, geração dos exemplos, saúde da API e a exploração dos relatórios em desktop e celular.
 
 ## Organização
 

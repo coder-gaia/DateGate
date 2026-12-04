@@ -4,7 +4,7 @@
 >
 > - Autor do projeto: Alexandre Gaia
 > - Idioma principal: português do Brasil
-> - Estado: M0 a M3 concluídos
+> - Estado: M0 a M4 concluídos
 > - Data do plano: 3 de dezembro de 2026
 
 ## 1. Objetivo e limite desta entrega
@@ -718,9 +718,9 @@ Referências consultadas para a arquitetura proposta; conferir as regras vigente
 - [x] Validação do usuário após M0.
 - [x] M1 — Ingestão e normalização.
 - [x] M2 — Motor de validação e relatório.
-- [ ] Validação do usuário após M1 e M2.
+- [x] Validação do usuário após M1 e M2.
 - [x] M3 — CLI, exportações e exemplos.
-- [ ] M4 — Interface de exploração.
+- [x] M4 — Interface de exploração.
 - [ ] Validação do usuário após M3 e M4.
 - [ ] M5 — API local.
 - [ ] M6 — Build estático e documentação.

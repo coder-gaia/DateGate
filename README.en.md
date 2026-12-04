@@ -4,9 +4,9 @@
 
 DateGate is a project for validating customer and order CSV files. It is designed to help people who receive those files trace issues to their source and review accepted records before using the data.
 
-The Python engine reads, normalizes and validates both CSV files. The CLI generates reports and exports accepted records, rejected records and their issues. The local API provides a health endpoint. The browser shows the initial screen, and report exploration is planned for M4.
+The Python engine reads, normalizes and validates both CSV files. The CLI generates reports and exports accepted records, rejected records and their issues. The browser explores and compares reports from the synthetic batches. The local API provides a health endpoint.
 
-![DateGate initial screen showing that no batches are available](docs/assets/dategate-m0.png)
+![DateGate synthetic batch overview with per-file counts and downloads](docs/assets/dategate-m4.png)
 
 ## Installation
 
@@ -35,9 +35,10 @@ uv run --locked --extra api uvicorn dategate.api:app --host 127.0.0.1 --port 800
 
 ### Terminal 2 — React in `web/`
 
-Open another terminal at the DateGate root, enter `web` and start Vite. Open the `Local` address it prints, typically `http://localhost:5173/`.
+Open another terminal at the DateGate root, generate the reports, enter `web` and start Vite. Open the `Local` address it prints, typically `http://localhost:5173/`. The demo works with the API stopped.
 
 ```sh
+uv run --locked dategate demo --output web/public/reports
 cd web
 npm run dev
 ```
@@ -68,6 +69,13 @@ From the repository root, run the command below to generate `manifest.json` and 
 ```sh
 uv run --locked dategate demo --output web/public/reports
 ```
+
+### Explore the demo
+
+1. Open **Lote com inconsistências**. The overview shows 15 records and 11 rejections. Select the rejection count to open the filtered records view.
+2. In **Problemas**, search for `31/02/2026` and open **Ver detalhe**. Check the original value and the order's source line. Press `Esc` to return to the table control.
+3. In **Comparar lotes**, select **Lote válido**. Check the difference in rejected records and the file hashes for both batches.
+4. Change the displayed batch and use **Baixar relatório** to download its JSON. The overview's exports include the CSVs.
 
 ## Ingest a batch
 
@@ -135,10 +143,18 @@ npm --prefix web run format:check
 npm --prefix web run lint
 npm --prefix web run typecheck
 npm --prefix web run test -- --run
-npm --prefix web run build
 ```
 
-The tests cover configuration, ingestion, validation, the report contract, CLI exit codes, exports, demo generation, API health and the initial browser screen. The static build is written to `web/dist/`.
+For browser tests, generate the reports and build the frontend before running Playwright. The static build is written to `web/dist/`.
+
+```sh
+uv run --locked dategate demo --output web/public/reports
+npm --prefix web run build
+npm --prefix web exec -- playwright install --only-shell chromium
+npm --prefix web run test:e2e
+```
+
+The tests cover configuration, ingestion, validation, the report contract, CLI exit codes, exports, demo generation, API health, and report exploration on desktop and mobile.
 
 ## Layout
 
