@@ -4,7 +4,7 @@
 >
 > - Autor do projeto: Alexandre Gaia
 > - Idioma principal: português do Brasil
-> - Estado: M0, M1 e M2 concluídos
+> - Estado: M0 a M3 concluídos
 > - Data do plano: 3 de dezembro de 2026
 
 ## 1. Objetivo e limite desta entrega
@@ -625,7 +625,7 @@ Documentar o comando de instalação dos navegadores do Playwright e a ferrament
 
 A API e o frontend usam terminais separados. O README deve mostrar o endereço efetivo exibido pelo servidor de desenvolvimento.
 
-### Códigos de saída previstos para a validação
+### Códigos de saída da validação
 
 | Código | Significado |
 | --- | --- |
@@ -719,7 +719,7 @@ Referências consultadas para a arquitetura proposta; conferir as regras vigente
 - [x] M1 — Ingestão e normalização.
 - [x] M2 — Motor de validação e relatório.
 - [ ] Validação do usuário após M1 e M2.
-- [ ] M3 — CLI, exportações e exemplos.
+- [x] M3 — CLI, exportações e exemplos.
 - [ ] M4 — Interface de exploração.
 - [ ] Validação do usuário após M3 e M4.
 - [ ] M5 — API local.

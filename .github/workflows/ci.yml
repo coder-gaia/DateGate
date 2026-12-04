@@ -24,6 +24,7 @@ jobs:
       - run: uv run --locked --extra api ruff check .
       - run: uv run --locked --extra api mypy
       - run: uv run --locked --extra api pytest
+      - run: uv run --locked dategate demo --output artifacts/demo-ci
 
   web:
     name: Web

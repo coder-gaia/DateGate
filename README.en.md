@@ -4,7 +4,7 @@
 
 DateGate is a project for validating customer and order CSV files. It is designed to help people who receive those files trace issues to their source and review accepted records before using the data.
 
-The Python engine reads, normalizes and validates both CSV files. It produces a report with accepted and rejected records and the source of each issue. The local API provides a health endpoint, and the browser shows the initial screen. The CLI validation command arrives in M3.
+The Python engine reads, normalizes and validates both CSV files. The CLI generates reports and exports accepted records, rejected records and their issues. The local API provides a health endpoint. The browser shows the initial screen, and report exploration is planned for M4.
 
 ![DateGate initial screen showing that no batches are available](docs/assets/dategate-m0.png)
 
@@ -40,6 +40,33 @@ Open another terminal at the DateGate root, enter `web` and start Vite. Open the
 ```sh
 cd web
 npm run dev
+```
+
+## Validate a batch from the command line
+
+From the DateGate root, run the CLI with the synthetic batch. It validates the inputs and prints the path to `report.json`.
+
+```sh
+uv run --locked dategate validate --customers examples/valid/customers.csv --orders examples/valid/orders.csv --rules rules/customers-orders.v1.json --output artifacts/valid
+```
+
+Each call creates a `run-*` folder inside the destination. It contains the report, `customers.accepted.csv`, `orders.accepted.csv`, `customers.rejected.csv`, `orders.rejected.csv`, `issues.csv`, and the execution metadata in `execution.json`. Accepted CSVs use normalized values. Rejected CSVs include the source lines. CSV exports prefix cells that may be interpreted as formulas with an apostrophe. The JSON preserves the original values.
+
+To test the known issues, change both `examples/valid/` paths to `examples/inconsistent/`. This batch has 4 rejected customers and 7 rejected orders. In Windows Command Prompt, run `echo %ERRORLEVEL%` immediately after validation to see the exit code.
+
+| Code | Result |
+| --- | --- |
+| `0` | Completed without rejected records, with or without warnings. |
+| `1` | Completed with rejected records and a report available. |
+| `2` | Input, configuration, or command usage problem. |
+| `3` | Technical failure during execution. |
+
+## Generate the demo batches
+
+From the repository root, run the command below to generate `manifest.json` and the reports for the two synthetic batches. The generator verifies expected counts and issues before publishing the local manifest.
+
+```sh
+uv run --locked dategate demo --output web/public/reports
 ```
 
 ## Ingest a batch
@@ -111,7 +138,7 @@ npm --prefix web run test -- --run
 npm --prefix web run build
 ```
 
-The tests cover configuration, ingestion, validation rules, the report contract, CLI help, API health and the initial browser screen. The static build is written to `web/dist/`.
+The tests cover configuration, ingestion, validation, the report contract, CLI exit codes, exports, demo generation, API health and the initial browser screen. The static build is written to `web/dist/`.
 
 ## Layout
 

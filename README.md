@@ -4,7 +4,7 @@
 
 O DateGate é um projeto de validação de CSVs de clientes e pedidos. Ele foi planejado para ajudar quem recebe esses arquivos a localizar problemas na origem e conferir os registros aceitos antes de usar os dados.
 
-O motor Python lê, normaliza e valida os dois CSVs. Ele gera um relatório com registros aceitos e rejeitados e a origem dos problemas. A API local oferece um endpoint de saúde e a interface apresenta a tela inicial. O comando de validação da CLI chega no M3.
+O motor Python lê, normaliza e valida os dois CSVs. A CLI gera relatórios e exporta registros aceitos, rejeitados e seus problemas. A API local oferece um endpoint de saúde. A interface apresenta a tela inicial, e a exploração dos relatórios está prevista para o M4.
 
 ![Tela inicial do DateGate com a mensagem “Nenhum lote disponível”](docs/assets/dategate-m0.png)
 
@@ -40,6 +40,33 @@ Em outro terminal aberto na raiz do DateGate, entre em `web` e inicie o Vite. Ab
 ```sh
 cd web
 npm run dev
+```
+
+## Validar um lote pela CLI
+
+Em um terminal na raiz do DateGate, rode a CLI com o lote sintético. Ela executa a validação e imprime o caminho do `report.json`.
+
+```sh
+uv run --locked dategate validate --customers examples/valid/customers.csv --orders examples/valid/orders.csv --rules rules/customers-orders.v1.json --output artifacts/valid
+```
+
+Cada chamada gera uma pasta `run-*` dentro do destino. Ela reúne o relatório, os CSVs `customers.accepted.csv`, `orders.accepted.csv`, `customers.rejected.csv`, `orders.rejected.csv` e `issues.csv`, além dos metadados de execução em `execution.json`. Os CSVs de aceitos usam os valores normalizados. Os de rejeitados incluem as linhas de origem. Os CSVs de exportação prefixam com apóstrofo células que podem ser interpretadas como fórmulas. O JSON preserva os valores originais.
+
+Para testar os erros conhecidos, troque os dois caminhos `examples/valid/` por `examples/inconsistent/`. O lote contém 4 clientes e 7 pedidos rejeitados. No Prompt de Comando, rode `echo %ERRORLEVEL%` imediatamente depois da validação para ver o código de saída.
+
+| Código | Resultado |
+| --- | --- |
+| `0` | Execução concluída sem registros rejeitados, com ou sem avisos. |
+| `1` | Execução concluída com registros rejeitados e relatório disponível. |
+| `2` | Problema na entrada, na configuração ou no uso do comando. |
+| `3` | Falha técnica durante a execução. |
+
+## Gerar os lotes da demonstração
+
+Na raiz, rode o comando abaixo para gerar o `manifest.json` e os relatórios dos dois lotes sintéticos. O gerador confere as contagens e os problemas esperados antes de publicar o manifesto local.
+
+```sh
+uv run --locked dategate demo --output web/public/reports
 ```
 
 ## Ingestão de um lote
@@ -111,7 +138,7 @@ npm --prefix web run test -- --run
 npm --prefix web run build
 ```
 
-Os testes cobrem configuração, ingestão, regras de validação, contrato de relatório, ajuda da CLI, saúde da API e a tela inicial. O build estático fica em `web/dist/`.
+Os testes cobrem configuração, ingestão, validação, contrato de relatório, códigos da CLI, exportações, geração dos exemplos, saúde da API e a tela inicial. O build estático fica em `web/dist/`.
 
 ## Organização
 
