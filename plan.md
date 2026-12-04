@@ -4,7 +4,7 @@
 >
 > - Autor do projeto: Alexandre Gaia
 > - Idioma principal: português do Brasil
-> - Estado: M0 e M1 concluídos
+> - Estado: M0, M1 e M2 concluídos
 > - Data do plano: 3 de dezembro de 2026
 
 ## 1. Objetivo e limite desta entrega
@@ -427,7 +427,7 @@ Cada milestone corresponde a um commit. O estado de cada entrega consta no check
 
     Adiciona as regras de consistência e os relatórios reproduzíveis.
 
-**Teste manual:** validar um lote correto e um lote com erros conhecidos; conferir problemas e contagens.
+**Teste manual:** validar `examples/valid/` e `examples/inconsistent/` pelo [exemplo Python](README.md). No lote inconsistente, conferir 4 clientes e 7 pedidos rejeitados, incluindo referências a clientes ausentes, duplicados e inválidos.
 
 **Encerramento do ciclo:** após M1 e M2, enviar no chat os dois commits, o que mudou e os comandos para validar o motor.
 
@@ -717,7 +717,7 @@ Referências consultadas para a arquitetura proposta; conferir as regras vigente
 - [x] M0 — Scaffold e fundação.
 - [x] Validação do usuário após M0.
 - [x] M1 — Ingestão e normalização.
-- [ ] M2 — Motor de validação e relatório.
+- [x] M2 — Motor de validação e relatório.
 - [ ] Validação do usuário após M1 e M2.
 - [ ] M3 — CLI, exportações e exemplos.
 - [ ] M4 — Interface de exploração.

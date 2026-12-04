@@ -1,0 +1,8 @@
+id_cliente;nome;contato;origem
+ 0007 ;" Loja
+Aurora ";N/A;cadastro
+0010;Ateliê Um;contato@example.invalid;cadastro
+0010;Ateliê Dois;N/A;cadastro
+0020;;contato-invalido;cadastro
+;Sem identificador;N/A;cadastro
+0030;=1+1;N/A;cadastro

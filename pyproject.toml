@@ -11,7 +11,7 @@ readme = "README.md"
 license = "MIT"
 license-files = ["LICENSE"]
 authors = [{ name = "Alexandre Gaia" }]
-dependencies = ["pydantic==2.14.4"]
+dependencies = ["duckdb==2.0.1", "pydantic==2.14.4"]
 
 [project.scripts]
 dategate = "dategate.cli:main"

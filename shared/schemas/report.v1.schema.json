@@ -1,0 +1,374 @@
+{
+  "$defs": {
+    "FileSummary": {
+      "additionalProperties": false,
+      "properties": {
+        "accepted": {
+          "minimum": 0,
+          "title": "Accepted",
+          "type": "integer"
+        },
+        "rejected": {
+          "minimum": 0,
+          "title": "Rejected",
+          "type": "integer"
+        },
+        "total": {
+          "minimum": 0,
+          "title": "Total",
+          "type": "integer"
+        },
+        "warnings": {
+          "minimum": 0,
+          "title": "Warnings",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "total",
+        "accepted",
+        "rejected",
+        "warnings"
+      ],
+      "title": "FileSummary",
+      "type": "object"
+    },
+    "Issue": {
+      "additionalProperties": false,
+      "properties": {
+        "code": {
+          "title": "Code",
+          "type": "string"
+        },
+        "field": {
+          "title": "Field",
+          "type": "string"
+        },
+        "location": {
+          "$ref": "#/$defs/SourceLocation"
+        },
+        "message": {
+          "title": "Message",
+          "type": "string"
+        },
+        "original_value": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Original Value"
+        },
+        "related": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/SourceLocation"
+          },
+          "title": "Related",
+          "type": "array"
+        },
+        "severity": {
+          "enum": [
+            "error",
+            "warning"
+          ],
+          "title": "Severity",
+          "type": "string"
+        },
+        "source_column": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Source Column"
+        }
+      },
+      "required": [
+        "code",
+        "severity",
+        "location",
+        "field",
+        "source_column",
+        "original_value",
+        "message",
+        "related"
+      ],
+      "title": "Issue",
+      "type": "object"
+    },
+    "ReportFile": {
+      "additionalProperties": false,
+      "properties": {
+        "dataset": {
+          "enum": [
+            "customers",
+            "orders"
+          ],
+          "title": "Dataset",
+          "type": "string"
+        },
+        "extra_headers": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Extra Headers",
+          "type": "array"
+        },
+        "filename": {
+          "title": "Filename",
+          "type": "string"
+        },
+        "headers": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Headers",
+          "type": "array"
+        },
+        "records": {
+          "items": {
+            "$ref": "#/$defs/ReportRecord"
+          },
+          "title": "Records",
+          "type": "array"
+        },
+        "sha256": {
+          "$ref": "#/$defs/Sha256"
+        },
+        "summary": {
+          "$ref": "#/$defs/FileSummary"
+        }
+      },
+      "required": [
+        "dataset",
+        "filename",
+        "sha256",
+        "headers",
+        "extra_headers",
+        "summary",
+        "records"
+      ],
+      "title": "ReportFile",
+      "type": "object"
+    },
+    "ReportRecord": {
+      "additionalProperties": false,
+      "properties": {
+        "index": {
+          "exclusiveMinimum": 0,
+          "title": "Index",
+          "type": "integer"
+        },
+        "line_end": {
+          "exclusiveMinimum": 0,
+          "title": "Line End",
+          "type": "integer"
+        },
+        "line_start": {
+          "exclusiveMinimum": 0,
+          "title": "Line Start",
+          "type": "integer"
+        },
+        "normalized": {
+          "additionalProperties": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "title": "Normalized",
+          "type": "object"
+        },
+        "original": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "title": "Original",
+          "type": "object"
+        },
+        "status": {
+          "enum": [
+            "accepted",
+            "rejected"
+          ],
+          "title": "Status",
+          "type": "string"
+        },
+        "transformations": {
+          "items": {
+            "$ref": "#/$defs/ReportTransformation"
+          },
+          "title": "Transformations",
+          "type": "array"
+        }
+      },
+      "required": [
+        "index",
+        "line_start",
+        "line_end",
+        "status",
+        "original",
+        "normalized",
+        "transformations"
+      ],
+      "title": "ReportRecord",
+      "type": "object"
+    },
+    "ReportTransformation": {
+      "additionalProperties": false,
+      "properties": {
+        "after": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "After"
+        },
+        "before": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Before"
+        },
+        "field": {
+          "title": "Field",
+          "type": "string"
+        },
+        "rule": {
+          "title": "Rule",
+          "type": "string"
+        }
+      },
+      "required": [
+        "rule",
+        "field",
+        "before",
+        "after"
+      ],
+      "title": "ReportTransformation",
+      "type": "object"
+    },
+    "Sha256": {
+      "pattern": "^[0-9a-f]{64}$",
+      "type": "string"
+    },
+    "SourceLocation": {
+      "additionalProperties": false,
+      "properties": {
+        "dataset": {
+          "enum": [
+            "customers",
+            "orders"
+          ],
+          "title": "Dataset",
+          "type": "string"
+        },
+        "line_end": {
+          "exclusiveMinimum": 0,
+          "title": "Line End",
+          "type": "integer"
+        },
+        "line_start": {
+          "exclusiveMinimum": 0,
+          "title": "Line Start",
+          "type": "integer"
+        },
+        "record_index": {
+          "exclusiveMinimum": 0,
+          "title": "Record Index",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "dataset",
+        "record_index",
+        "line_start",
+        "line_end"
+      ],
+      "title": "SourceLocation",
+      "type": "object"
+    }
+  },
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "configuration_sha256": {
+      "$ref": "#/$defs/Sha256"
+    },
+    "currency": {
+      "pattern": "^[A-Z]{3}$",
+      "title": "Currency",
+      "type": "string"
+    },
+    "engine_version": {
+      "title": "Engine Version",
+      "type": "string"
+    },
+    "files": {
+      "maxItems": 2,
+      "minItems": 2,
+      "prefixItems": [
+        {
+          "$ref": "#/$defs/ReportFile"
+        },
+        {
+          "$ref": "#/$defs/ReportFile"
+        }
+      ],
+      "title": "Files",
+      "type": "array"
+    },
+    "issues": {
+      "items": {
+        "$ref": "#/$defs/Issue"
+      },
+      "title": "Issues",
+      "type": "array"
+    },
+    "report_id": {
+      "$ref": "#/$defs/Sha256"
+    },
+    "rules_version": {
+      "title": "Rules Version",
+      "type": "string"
+    },
+    "schema_version": {
+      "const": "1.0.0",
+      "default": "1.0.0",
+      "title": "Schema Version",
+      "type": "string"
+    }
+  },
+  "required": [
+    "schema_version",
+    "engine_version",
+    "rules_version",
+    "configuration_sha256",
+    "report_id",
+    "currency",
+    "files",
+    "issues"
+  ],
+  "title": "Report",
+  "type": "object"
+}

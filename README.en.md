@@ -4,13 +4,15 @@
 
 DateGate is a project for validating customer and order CSV files. It is designed to help people who receive those files trace issues to their source and review accepted records before using the data.
 
-The Python package now reads and normalizes a pair of CSV files with explicit configuration (M1). The CLI provides help, the local API provides a health endpoint, and the browser shows the initial screen. Cross-file validation and reporting arrive in M2, and the CLI validation command arrives in M3.
+The Python engine reads, normalizes and validates both CSV files. It produces a report with accepted and rejected records and the source of each issue. The local API provides a health endpoint, and the browser shows the initial screen. The CLI validation command arrives in M3.
 
 ![DateGate initial screen showing that no batches are available](docs/assets/dategate-m0.png)
 
 ## Installation
 
 Use `uv` 0.13.12, Python 3.12, and Node.js 24 LTS with npm. The runtime versions are recorded in [.python-version](.python-version) and [.node-version](.node-version). `uv` downloads the configured Python version when needed.
+
+If Windows says `uv` is not recognized, install it with `winget install --id astral-sh.uv -e`. Open a new terminal and confirm with `uv --version`. [Official uv installation guide](https://docs.astral.sh/uv/getting-started/installation/#winget)
 
 Run both installation commands from the monorepo root to use the lockfiles.
 
@@ -23,22 +25,21 @@ In PowerShell, use `npm.cmd` if the execution policy prevents `npm` from running
 
 ## Local development
 
-Use this command to display CLI help.
+### Terminal 1 — Python API at the repository root
 
-```sh
-uv run --locked dategate --help
-```
-
-Start the API and open `http://127.0.0.1:8000/health`. The expected response is `{"status":"ok"}`. Interactive documentation is available at `http://127.0.0.1:8000/docs`.
+Run Uvicorn from the `DateGate` folder, where `pyproject.toml` lives. Keep that terminal open and visit `http://127.0.0.1:8000/health`. The expected response is `{"status":"ok"}`. Interactive documentation is available at `http://127.0.0.1:8000/docs`.
 
 ```sh
 uv run --locked --extra api uvicorn dategate.api:app --host 127.0.0.1 --port 8000
 ```
 
-In a separate terminal, start the interface and open the `Local` address printed by Vite, typically `http://localhost:5173/`. The initial page indicates that no reports are available.
+### Terminal 2 — React in `web/`
+
+Open another terminal at the DateGate root, enter `web` and start Vite. Open the `Local` address it prints, typically `http://localhost:5173/`.
 
 ```sh
-npm --prefix web run dev
+cd web
+npm run dev
 ```
 
 ## Ingest a batch
@@ -72,6 +73,30 @@ The integration test exercises this batch, a changed header, and rows with inval
 uv run --locked pytest tests/python/test_ingestion.py -v
 ```
 
+## Validate a batch with Python
+
+From the repository root, run `uv run --locked python` and paste the snippet below. The consistent synthetic batch is in `examples/valid/`. The `examples/inconsistent/` batch has 2 accepted customers out of 6 and 2 accepted orders out of 9.
+
+```python
+from pathlib import Path
+
+from dategate.config import load_config
+from dategate.validation import validate_batch
+
+folder = Path("examples/inconsistent")
+report = validate_batch(
+    folder / "customers.csv",
+    folder / "orders.csv",
+    load_config(Path("rules/customers-orders.v1.json")),
+)
+print([source.summary for source in report.files])
+print([issue.code for issue in report.issues])
+```
+
+Email is optional. When provided, it must follow the ASCII format `name@domain.tld`. Trimming outer whitespace from an identifier creates a warning. The record remains accepted if it passes the other rules.
+
+The [JSON Schema](shared/schemas/report.v1.schema.json) describes the report format. To regenerate it from the Python contract, run `uv run --locked python -m dategate.report` from the repository root.
+
 ## Checks
 
 ```sh
@@ -86,13 +111,14 @@ npm --prefix web run test -- --run
 npm --prefix web run build
 ```
 
-The tests cover configuration, ingestion, normalization, CLI help, API health, and the empty reports screen. The static build is written to `web/dist/`.
+The tests cover configuration, ingestion, validation rules, the report contract, CLI help, API health and the initial browser screen. The static build is written to `web/dist/`.
 
 ## Layout
 
-- `src/dategate/` contains Python ingestion and the CLI and API entry points.
+- `src/dategate/` contains the Python engine and the CLI and API entry points.
 - `tests/python/` contains the Python package tests.
 - `rules/` contains the declarative configuration, and `examples/` contains the synthetic CSVs.
+- `shared/` contains the report schema and a sample engine output.
 - `web/` contains the React application and its checks.
 - [plan.md](plan.md) describes the architecture decisions, planned limits, and upcoming milestones.
 

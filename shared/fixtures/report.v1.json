@@ -1,0 +1,188 @@
+{
+  "configuration_sha256": "c38a1ab7df6aedd35f72739d0974cec0e7775cbda72254cf79ed2a10e03f6096",
+  "currency": "BRL",
+  "engine_version": "0.1.0",
+  "files": [
+    {
+      "dataset": "customers",
+      "extra_headers": [
+        "origem"
+      ],
+      "filename": "customers.csv",
+      "headers": [
+        "id_cliente",
+        "nome",
+        "contato",
+        "origem"
+      ],
+      "records": [
+        {
+          "index": 1,
+          "line_end": 3,
+          "line_start": 2,
+          "normalized": {
+            "customer_id": "0007",
+            "email": null,
+            "name": "Loja\nAurora"
+          },
+          "original": {
+            "contato": "N/A",
+            "id_cliente": " 0007 ",
+            "nome": " Loja\nAurora ",
+            "origem": "cadastro"
+          },
+          "status": "accepted",
+          "transformations": [
+            {
+              "after": "0007",
+              "before": " 0007 ",
+              "field": "customer_id",
+              "rule": "trim_whitespace"
+            },
+            {
+              "after": "Loja\nAurora",
+              "before": " Loja\nAurora ",
+              "field": "name",
+              "rule": "trim_whitespace"
+            },
+            {
+              "after": null,
+              "before": "N/A",
+              "field": "email",
+              "rule": "null_marker"
+            }
+          ]
+        },
+        {
+          "index": 2,
+          "line_end": 4,
+          "line_start": 4,
+          "normalized": {
+            "customer_id": "0042",
+            "email": "compras@example.invalid",
+            "name": "Oficina Nuvem"
+          },
+          "original": {
+            "contato": "compras@example.invalid",
+            "id_cliente": "0042",
+            "nome": "Oficina Nuvem",
+            "origem": "cadastro"
+          },
+          "status": "accepted",
+          "transformations": []
+        }
+      ],
+      "sha256": "cae056c366e2ecf97eb39f16239ae0950a77af539c9932071efc222fc5a1ced2",
+      "summary": {
+        "accepted": 2,
+        "rejected": 0,
+        "total": 2,
+        "warnings": 1
+      }
+    },
+    {
+      "dataset": "orders",
+      "extra_headers": [],
+      "filename": "orders.csv",
+      "headers": [
+        "pedido",
+        "cliente",
+        "data",
+        "total"
+      ],
+      "records": [
+        {
+          "index": 1,
+          "line_end": 2,
+          "line_start": 2,
+          "normalized": {
+            "amount": "12.30",
+            "customer_id": "0007",
+            "order_id": "0010",
+            "ordered_at": "2026-12-04"
+          },
+          "original": {
+            "cliente": "0007",
+            "data": "04/12/2026",
+            "pedido": "0010",
+            "total": "12,30"
+          },
+          "status": "accepted",
+          "transformations": [
+            {
+              "after": "2026-12-04",
+              "before": "04/12/2026",
+              "field": "ordered_at",
+              "rule": "normalize_date"
+            },
+            {
+              "after": "12.30",
+              "before": "12,30",
+              "field": "amount",
+              "rule": "normalize_decimal"
+            }
+          ]
+        },
+        {
+          "index": 2,
+          "line_end": 3,
+          "line_start": 3,
+          "normalized": {
+            "amount": "2.00",
+            "customer_id": "0042",
+            "order_id": "0011",
+            "ordered_at": "2026-04-03"
+          },
+          "original": {
+            "cliente": "0042",
+            "data": "03/04/2026",
+            "pedido": "0011",
+            "total": "2"
+          },
+          "status": "accepted",
+          "transformations": [
+            {
+              "after": "2026-04-03",
+              "before": "03/04/2026",
+              "field": "ordered_at",
+              "rule": "normalize_date"
+            },
+            {
+              "after": "2.00",
+              "before": "2",
+              "field": "amount",
+              "rule": "normalize_decimal"
+            }
+          ]
+        }
+      ],
+      "sha256": "2e864e603901e32041c978b33052fc6290e9e13a99a25ca3bb018297d9f7048e",
+      "summary": {
+        "accepted": 2,
+        "rejected": 0,
+        "total": 2,
+        "warnings": 0
+      }
+    }
+  ],
+  "issues": [
+    {
+      "code": "identifier_whitespace_normalized",
+      "field": "customer_id",
+      "location": {
+        "dataset": "customers",
+        "line_end": 3,
+        "line_start": 2,
+        "record_index": 1
+      },
+      "message": "Espaços externos foram removidos do identificador.",
+      "original_value": " 0007 ",
+      "related": [],
+      "severity": "warning",
+      "source_column": "id_cliente"
+    }
+  ],
+  "report_id": "c4e233b8aaafd31059d2476df92353dba5d346194a3cff342c64b9cf72be6a55",
+  "rules_version": "customers-orders.v1",
+  "schema_version": "1.0.0"
+}

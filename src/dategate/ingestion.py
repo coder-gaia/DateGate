@@ -50,8 +50,6 @@ def ingest_batch(
     customers_path: Path, orders_path: Path, config: BatchConfig
 ) -> IngestedBatch:
     """Lê os dois arquivos e preserva a origem dos valores e das conversões."""
-    customers = config.customers.columns
-    orders = config.orders.columns
     return IngestedBatch(
         rules_version=config.rules_version,
         currency=config.orders.currency,
@@ -59,23 +57,14 @@ def ingest_batch(
             customers_path,
             config.customers,
             config.limits,
-            {
-                "customer_id": customers.customer_id,
-                "name": customers.name,
-                "email": customers.email,
-            },
+            config.customers.columns.model_dump(),
             lambda fields: normalize_customer(fields, config.customers),
         ),
         orders=_ingest_file(
             orders_path,
             config.orders,
             config.limits,
-            {
-                "order_id": orders.order_id,
-                "customer_id": orders.customer_id,
-                "ordered_at": orders.ordered_at,
-                "amount": orders.amount,
-            },
+            config.orders.columns.model_dump(),
             lambda fields: normalize_order(fields, config.orders),
         ),
     )
