@@ -4,7 +4,7 @@
 
 O DateGate é um projeto de validação de CSVs de clientes e pedidos. Ele foi planejado para ajudar quem recebe esses arquivos a localizar problemas na origem e conferir os registros aceitos antes de usar os dados.
 
-O scaffold (M0) oferece a ajuda da CLI, um endpoint de saúde na API local e a tela inicial do navegador. A validação dos CSVs e a geração de relatórios entram nos próximos milestones. A demonstração estática prevista usará lotes sintéticos processados pelo motor Python.
+O pacote Python já lê e normaliza um par de CSVs com configuração explícita (M1). A CLI oferece ajuda, a API local oferece um endpoint de saúde e a interface apresenta a tela inicial. As regras de validação entre arquivos e o relatório chegam no M2, e o comando de validação da CLI chega no M3.
 
 ![Tela inicial do DateGate com a mensagem “Nenhum lote disponível”](docs/assets/dategate-m0.png)
 
@@ -41,6 +41,37 @@ Em outro terminal, inicie a interface e abra o endereço `Local` mostrado pelo V
 npm --prefix web run dev
 ```
 
+## Ingestão de um lote
+
+O [JSON de exemplo](rules/customers-orders.v1.json) define os cabeçalhos de origem, o delimitador, o tratamento de colunas extras e os marcadores de nulo para cada arquivo. Os cabeçalhos são comparados literalmente. O email pode ficar sem mapeamento. Para pedidos, declare o formato de data (`%Y-%m-%d`, `%d/%m/%Y` ou `%m/%d/%Y`), o separador decimal, a escala e a moeda do lote. Valores com mais casas que a escala geram um problema de conversão no registro.
+
+A ingestão aceita UTF-8 com ou sem BOM. Cada arquivo tem limites configuráveis de 5 MiB, 10.000 registros de dados e 30 colunas por padrão. Uma falha estrutural interrompe a leitura do lote. Um valor que não pode ser convertido continua disponível no registro de origem, junto ao problema de conversão.
+
+Para experimentar o lote sintético, execute `uv run --locked python` na raiz e cole o trecho abaixo. O primeiro cliente tem ID `0007` e ocupa as linhas físicas 2 e 3. O total do primeiro pedido fica disponível como `Decimal('12.30')`.
+
+```python
+from pathlib import Path
+
+from dategate.config import load_config
+from dategate.ingestion import ingest_batch
+
+batch = ingest_batch(
+    Path("examples/valid/customers.csv"),
+    Path("examples/valid/orders.csv"),
+    load_config(Path("rules/customers-orders.v1.json")),
+)
+customer = batch.customers.records[0]
+print(customer.values.customer_id, customer.line_start, customer.line_end)
+print(customer.transformations)
+print(batch.orders.records[0].values.amount)
+```
+
+O teste de integração exercita esse lote, um cabeçalho alterado e linhas com datas ou valores inválidos.
+
+```sh
+uv run --locked pytest tests/python/test_ingestion.py -v
+```
+
 ## Verificações
 
 ```sh
@@ -55,12 +86,13 @@ npm --prefix web run test -- --run
 npm --prefix web run build
 ```
 
-Os testes deste marco verificam a ajuda da CLI, a saúde da API e a tela sem relatórios. O build estático fica em `web/dist/`.
+Os testes cobrem configuração, leitura, normalização, ajuda da CLI, saúde da API e a tela sem relatórios. O build estático fica em `web/dist/`.
 
 ## Organização
 
-- `src/dategate/` reúne o pacote Python e os pontos de entrada da CLI e da API.
+- `src/dategate/` reúne a ingestão Python e os pontos de entrada da CLI e da API.
 - `tests/python/` contém os testes do pacote Python.
+- `rules/` contém a configuração declarativa, e `examples/` contém os CSVs sintéticos.
 - `web/` contém a aplicação React e suas verificações.
 - [plan.md](plan.md) descreve as decisões de arquitetura, os limites previstos e os próximos milestones.
 

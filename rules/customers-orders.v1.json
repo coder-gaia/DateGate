@@ -1,0 +1,30 @@
+{
+  "rules_version": "customers-orders.v1",
+  "customers": {
+    "delimiter": ";",
+    "extra_columns": "preserve",
+    "trim_whitespace": true,
+    "null_markers": ["", "N/A"],
+    "columns": {
+      "customer_id": "id_cliente",
+      "name": "nome",
+      "email": "contato"
+    }
+  },
+  "orders": {
+    "delimiter": ";",
+    "extra_columns": "reject",
+    "trim_whitespace": true,
+    "null_markers": [""],
+    "columns": {
+      "order_id": "pedido",
+      "customer_id": "cliente",
+      "ordered_at": "data",
+      "amount": "total"
+    },
+    "date_format": "%d/%m/%Y",
+    "decimal_separator": ",",
+    "decimal_places": 2,
+    "currency": "BRL"
+  }
+}

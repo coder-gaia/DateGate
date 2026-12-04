@@ -4,7 +4,7 @@
 >
 > - Autor do projeto: Alexandre Gaia
 > - Idioma principal: português do Brasil
-> - Estado: M0 concluído localmente, aguardando validação do usuário
+> - Estado: M0 e M1 concluídos
 > - Data do plano: 3 de dezembro de 2026
 
 ## 1. Objetivo e limite desta entrega
@@ -13,7 +13,7 @@ Construir o **DateGate**, uma ferramenta de validação de dados que recebe arqu
 
 O projeto deve demonstrar Python aplicado a um problema de negócio, SQL, validação explícita, testes automatizados, uma interface React bem cuidada e um fluxo de publicação reproduzível.
 
-**A entrega deste primeiro ciclo é o scaffold do monorepo (M0) em um commit local.** Os próximos ciclos começam após a validação do usuário. A publicação é uma etapa posterior, mediante solicitação.
+O primeiro ciclo entregou o scaffold do monorepo (M0). Os ciclos de implementação seguem o checklist de progresso. A publicação da demonstração é uma etapa posterior, mediante solicitação.
 
 O nome adotado em código, documentação e interface será **DateGate**, conforme o repositório informado. Usar `dategate` para o pacote e a CLI. Não renomear automaticamente para DataGate.
 
@@ -402,7 +402,7 @@ Cada milestone corresponde a um commit. O estado de cada entrega consta no check
 
     Implementa a leitura dos lotes e a normalização rastreável dos campos.
 
-**Teste manual:** processar fixtures de cabeçalhos, formatos e limites pelos comandos disponibilizados nesta etapa.
+**Teste manual:** executar o [exemplo Python](README.md#ingestão-de-um-lote) e conferir o ID, o intervalo de linhas físicas e as transformações. Rodar `uv run --locked pytest tests/python/test_ingestion.py tests/python/test_csv_reader.py -v` para conferir cabeçalhos, formatos e limites.
 
 ### M2 — Motor de validação e relatório
 
@@ -715,8 +715,8 @@ Referências consultadas para a arquitetura proposta; conferir as regras vigente
 ### Implementação
 
 - [x] M0 — Scaffold e fundação.
-- [ ] Validação do usuário após M0.
-- [ ] M1 — Ingestão e normalização.
+- [x] Validação do usuário após M0.
+- [x] M1 — Ingestão e normalização.
 - [ ] M2 — Motor de validação e relatório.
 - [ ] Validação do usuário após M1 e M2.
 - [ ] M3 — CLI, exportações e exemplos.
